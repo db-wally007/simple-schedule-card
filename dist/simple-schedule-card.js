@@ -1581,7 +1581,7 @@ var Ui = Object.defineProperty, Yi = Object.getOwnPropertyDescriptor, _ = (e, t,
     (o = e[a]) && (n = (i ? o(t, s, n) : o(n)) || n);
   return i && n && Ui(t, s, n), n;
 };
-const Bi = "3.6.0", k = {
+const Bi = "3.6.1", k = {
   days: "auto",
   day_start: "07:00",
   day_end: "15:00",

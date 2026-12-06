@@ -40,7 +40,8 @@ So, two rules here:
 `json.loads` is native C and cheap. It is YOUR OWN LOOPS that cost.
 
 Store layout (an implementation detail of the google integration, and the one
-thing here that could break on a Home Assistant upgrade -- see _extract):
+thing here that could break on a Home Assistant upgrade -- see _extract). Up to
+Home Assistant 2026.11:
 
     data
       <calendar_key>
@@ -48,6 +49,14 @@ thing here that could break on a Home Assistant upgrade -- see _extract):
           <account>
             items
               <event_id> -> { ical_uuid, summary, color_id, ... }
+
+and from 2026.12, which dropped the calendar level:
+
+    data
+      event_sync
+        <calendar_id>
+          items
+            <event_id> -> { ical_uuid, summary, color_id, event_label_id, ... }
 
 It also keeps each calendar's OWN colour and NAME in step with Google. Home Assistant
 copies that colour once, when the calendar entity is first registered, and never
@@ -231,6 +240,12 @@ def _extract(data, palette, by_uid, by_recurrence_id):
     seen = 0
     if not isinstance(data, dict):
         return seen
+
+    # Home Assistant 2026.12 dropped the calendar level: data -> event_sync ->
+    # <calendar_id> -> items. Seen from one level up that is the layout below with
+    # a single calendar, so wrap it and walk the same path.
+    if isinstance(data.get("event_sync"), dict):
+        data = {"": {"event_sync": data["event_sync"]}}
 
     for calendar in data.values():
         if not isinstance(calendar, dict):

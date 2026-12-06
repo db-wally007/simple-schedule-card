@@ -1059,9 +1059,11 @@ is what made the old "creator" theory look right.
 
 Three consequences, all verified rather than reasoned:
 
-* **`gcal_sync` drops it.** `eventLabelId` appears NOWHERE in `.storage/google.*` — the stored item
-  has the full set of parsed fields and `color_id: None`. The colours helper reads that store, so
-  the label can never reach it.
+* **`gcal_sync` dropped it - until Home Assistant 2026.12.** Up to 2026.11 `eventLabelId` appeared
+  NOWHERE in `.storage/google.*` — the stored item had the full set of parsed fields and
+  `color_id: None`. 2026.12 stores it as `event_label_id` (and changed the store's layout, which the
+  colours helper had to follow - see its header). The helper still reads only `color_id`: the label
+  is in the store now, but nothing maps a label UUID to a colour (next bullet).
 * **The UUID cannot be resolved.** `GET /users/me/eventLabels` and
   `GET /calendars/{id}/eventLabels` both 404 on Calendar API v3. There is no public endpoint that
   turns a label id into a colour, so even reading it from the API leaves you holding an opaque id.
